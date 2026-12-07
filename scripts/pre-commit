@@ -1,0 +1,23 @@
+#!/bin/sh
+# Pre-commit hook: blocks commits that contain secrets or sensitive files.
+# Install:  cp scripts/pre-commit .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
+# Requires Gitleaks (https://github.com/gitleaks/gitleaks), e.g. `brew install gitleaks`.
+
+# 1. Block sensitive file names
+blocked=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '(^|/)\.env($|\.)|\.pem$|\.key$|\.p12$|\.pfx$|id_rsa|id_ed25519|credentials|credenciales|\.zip$|\.docx?$' | grep -v '\.env\.example$')
+if [ -n "$blocked" ]; then
+  echo "❌ Commit blocked: sensitive file(s) staged:"
+  echo "$blocked"
+  echo "Unstage them with: git restore --staged <file>"
+  exit 1
+fi
+
+# 2. Scan staged changes for secrets (values are redacted in the output)
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks git --staged --redact --no-banner || {
+    echo "❌ Commit blocked: Gitleaks found possible secrets in the staged changes."
+    exit 1
+  }
+else
+  echo "⚠️  Gitleaks is not installed; secret scan skipped (brew install gitleaks)."
+fi

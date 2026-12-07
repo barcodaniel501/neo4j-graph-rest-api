@@ -1,0 +1,114 @@
+# Sample requests for the Neo4j endpoints.
+# Works with the VS Code "REST Client" extension, and can be imported into
+# Thunder Client / Postman / Insomnia. All data below is synthetic or public.
+# Run them against a LOCAL or DEDICATED test database only:
+# POST, PUT and DELETE modify the graph.
+
+@baseUrl = http://localhost:8081
+
+### ---------- Personas ----------
+
+### List all people (with birth city and country)
+GET {{baseUrl}}/api/personas
+
+### Get one person by id
+GET {{baseUrl}}/api/personas/1002
+
+### Create a person linked to an existing city of an existing country
+POST {{baseUrl}}/api/personas
+Content-Type: application/json
+
+{
+  "id": "9000000001",
+  "nombre": "Persona de Prueba",
+  "tipo": "Deportista",
+  "sexo": "mujer",
+  "nacimiento": "01/01/2000",
+  "ciudad_nacimiento": "Santiago de Cali",
+  "pais_nacimiento": "COL"
+}
+
+### Update a person (partial update; changing the city re-links nacioEn)
+PUT {{baseUrl}}/api/personas/9000000001
+Content-Type: application/json
+
+{
+  "tipo": "Actor",
+  "ciudad_nacimiento": "Múnich",
+  "pais_nacimiento": "DEU"
+}
+
+### Delete a person
+DELETE {{baseUrl}}/api/personas/9000000001
+
+
+### ---------- Países ----------
+
+### List all countries
+GET {{baseUrl}}/api/paises
+
+### Get one country by id
+GET {{baseUrl}}/api/paises/COL
+
+### Create a country
+POST {{baseUrl}}/api/paises
+Content-Type: application/json
+
+{
+  "id": "TST",
+  "nombre": "País de Prueba",
+  "poblacion": "1,00",
+  "continente": "Sur América"
+}
+
+### Update a country (partial update)
+PUT {{baseUrl}}/api/paises/TST
+Content-Type: application/json
+
+{
+  "poblacion": "1,50"
+}
+
+### Delete a country (rejected while it still has cities)
+DELETE {{baseUrl}}/api/paises/TST
+
+
+### ---------- Ciudades ----------
+
+### List all cities with their country
+GET {{baseUrl}}/api/ciudades
+
+### Get one city by name
+GET {{baseUrl}}/api/ciudades/Barranquilla
+
+### Cities that belong to a country
+GET {{baseUrl}}/api/ciudades/pais/COL
+
+### Create a city and its (:Ciudad)-[:perteneceA]->(:País) relationship
+POST {{baseUrl}}/api/ciudades
+Content-Type: application/json
+
+{
+  "nombre": "Ciudad de Prueba",
+  "poblacion": "0,10",
+  "latitud": "4°00'00\"N",
+  "longitud": "75°00'00\"O",
+  "pais": "TST"
+}
+
+### Update a city; sending "pais" moves the perteneceA relationship
+PUT {{baseUrl}}/api/ciudades/Ciudad de Prueba
+Content-Type: application/json
+
+{
+  "poblacion": "0,12"
+}
+
+### Delete a city (rejected while people, places or dishes are related to it)
+DELETE {{baseUrl}}/api/ciudades/Ciudad de Prueba
+
+
+### ---------- MongoDB (class base) ----------
+
+### List heroes (paginated)
+GET {{baseUrl}}/api/heroesm
